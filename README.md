@@ -74,7 +74,7 @@ This password protects the upload page. Only people who know it can add or delet
 New environment variables only apply to **new** deployments. Go to **Deployments**, open the **⋯** menu on the latest one and click **Redeploy**. Wait until it says **Ready**.
 
 ### 6. Check that it works
-Open `https://YOUR-APP.vercel.app/api/projects` in a browser. You should see:
+Open `https://YOUR-APP.vercel.app/api/projects`(https://webglascarplatform.vercel.app/admin.html) in a browser. You should see:
 
 ```
 {"error":"Wrong password"}
