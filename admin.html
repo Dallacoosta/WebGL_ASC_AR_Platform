@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>ASC · AR Uploader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cyan: #00e5ff; --green: #00ff88; --orange: #ff6d00; --dark: #050a0f;
+    --panel: rgba(0,229,255,0.04); --border: rgba(0,229,255,0.2);
+    --mono: 'Share Tech Mono', monospace; --sans: 'Barlow', sans-serif;
+  }
+  html, body { background: var(--dark); color: #fff; font-family: var(--sans); min-height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgba(180,0,40,0.25) 0%, transparent 70%),
+      linear-gradient(160deg, #050a0f 0%, #001a2e 45%, #1a0010 100%) fixed;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 32px 20px 80px; display: flex; flex-direction: column; gap: 16px; }
+  header { text-align: center; padding-bottom: 8px; }
+  .logo-label { font-family: var(--mono); font-size: 11px; letter-spacing: 6px; color: var(--cyan); opacity: .6; }
+  h1 { font-family: var(--mono); font-weight: 400; font-size: 2rem; letter-spacing: 4px; margin-top: 6px; }
+  h1 span { color: var(--cyan); }
+  .card { border: 1px solid var(--border); background: var(--panel); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  label, .label { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--cyan); opacity: .75; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--border);
+    color: #fff; font-family: var(--mono); font-size: 13px; letter-spacing: 1px;
+  }
+  input[type=file] { color: rgba(255,255,255,.75); font-family: var(--sans); font-size: 13px; width: 100%; }
+  input[type=file]::file-selector-button {
+    background: transparent; color: var(--cyan); border: 1px solid var(--cyan); padding: 8px 14px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px; cursor: pointer; margin-right: 12px;
+  }
+  .hint { font-size: 12px; color: rgba(255,255,255,.45); line-height: 1.6; }
+  .btn {
+    background: transparent; color: var(--cyan); border: 1px solid var(--cyan); padding: 12px 18px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 3px; cursor: pointer; text-decoration: none;
+    display: inline-block; text-align: center;
+  }
+  .btn:hover:not([disabled]) { background: var(--cyan); color: var(--dark); }
+  .btn[disabled] { opacity: .35; cursor: not-allowed; }
+  .btn.small { padding: 7px 12px; font-size: 10px; letter-spacing: 2px; }
+  .btn.danger { color: var(--orange); border-color: rgba(255,109,0,.6); }
+  .btn.danger:hover:not([disabled]) { background: var(--orange); color: var(--dark); }
+  #create { width: 100%; padding: 16px; font-size: 12px; letter-spacing: 4px; }
+  #image-preview { max-width: 140px; max-height: 140px; object-fit: contain; background: #fff; padding: 4px; }
+  .bar { height: 3px; background: rgba(255,255,255,.1); }
+  #bar-fill { height: 100%; width: 0; background: var(--cyan); transition: width .2s; }
+  #progress-text { font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--cyan); line-height: 1.7; }
+  .error { font-family: var(--mono); font-size: 12px; color: var(--orange); letter-spacing: 1px; line-height: 1.7; white-space: pre-wrap; }
+  #result-name { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--green); }
+  #qr { align-self: center; background: #fff; padding: 6px; max-width: 100%; height: auto !important; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .project { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .project:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .project .title { font-size: 15px; font-weight: 600; }
+  .project .meta { font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; color: rgba(255,255,255,.45); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo-label">PROJECT UPLOADER</div>
+    <h1>ASC<span>·</span>AR</h1>
+  </header>
+
+  <section class="card">
+    <label for="password">PASSWORD</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="your ADMIN_PASSWORD"/>
+  </section>
+
+  <section class="card">
+    <label for="name">PROJECT NAME (OPTIONAL)</label>
+    <input id="name" type="text" placeholder="e.g. Demo sequence" maxlength="80"/>
+  </section>
+
+  <section class="card">
+    <label for="glbs">3D MODEL(S) · .GLB</label>
+    <input id="glbs" type="file" accept=".glb" multiple/>
+    <div class="hint">One file = a single model. Several files = an animation, played in filename order (frame_001, frame_002, …).</div>
+    <div id="glb-summary" class="hint"></div>
+  </section>
+
+  <section class="card">
+    <label for="image">TARGET IMAGE</label>
+    <input id="image" type="file" accept="image/png,image/jpeg,image/webp"/>
+    <div class="hint">JPG, PNG or WebP. Pick an image with lots of detail and contrast. The tracking file is built in your browser.</div>
+    <img id="image-preview" alt="" hidden/>
+  </section>
+
+  <button id="create" class="btn">CREATE PROJECT</button>
+
+  <section id="progress" class="card" hidden>
+    <div id="progress-text"></div>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <div id="error" class="error" hidden></div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <div id="result-name"></div>
+    <label for="result-link">SHARE THIS LINK / QR CODE</label>
+    <input id="result-link" type="text" readonly/>
+    <canvas id="qr"></canvas>
+    <div class="actions">
+      <button id="copy" class="btn small">COPY LINK</button>
+      <button id="download-qr" class="btn small">DOWNLOAD QR</button>
+      <a id="open-link" class="btn small" target="_blank" rel="noopener">OPEN VIEWER</a>
+    </div>
+    <div class="hint">Everyone who scans this QR code joins the same shared session automatically.</div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <span class="label">YOUR PROJECTS</span>
+      <button id="refresh" class="btn small">LOAD</button>
+    </div>
+    <div id="projects" class="hint">Enter your password, then press LOAD.</div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
